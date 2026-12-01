@@ -1,14 +1,17 @@
 package ecommerce;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class ProductCatalog {
     
     private final Map<String,Product> catalog = new HashMap<>();
     
-    public ProductCatalog(List<Product> products) {
+    public ProductCatalog(Product[] products) {
+        if (products == null) {
+            return;
+        }
+        
         for (Product product : products) {
             if (product != null && product.getId() != null) {
                 String cleaned = product.getId().trim().toUpperCase();

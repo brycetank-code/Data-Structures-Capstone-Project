@@ -1,4 +1,5 @@
 package ecommerce;
+
 import java.util.Arrays;
 
 public class RatingsArray {
@@ -78,5 +79,4 @@ public class RatingsArray {
             System.out.println("ID: " + p.id + ", Price: " + p.price.toPlainString() + ", Rating: " + p.rating.toPlainString());
         }
     }
-
 }

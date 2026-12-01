@@ -61,6 +61,7 @@ public class App {
                             //End Timer
                             heap.print();
                         }
+                        
                         else if (ratingChoice.equalsIgnoreCase("b")){
                             System.out.println("You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
                             int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
@@ -169,7 +170,7 @@ public class App {
         return data;
     }
 
-    //ID format is AAA-00 to ZZZ-99, where the letters are incremented first and then the numbers
+    //ID format is AAA-00 to ZZZ-99, where the numbers are incremented first and then the letters
     private static String toId(int i) {
         int num = i % 100;
         int letters = i / 100;

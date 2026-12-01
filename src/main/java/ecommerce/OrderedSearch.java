@@ -7,9 +7,16 @@ public class OrderedSearch {
 
    private TreeMap<BigDecimal, String> priceMap = new TreeMap<>();
    
-   //Add item with key and value
-   public void addItem(BigDecimal price, String item) {
-       priceMap.put(price, item);
+   public OrderedSearch(Product[] products) {
+       if (products == null) {
+           return;
+       }
+       
+       for (Product product : products) {
+           if (product != null && product.getPrice() != null && product.getId() != null) {
+               priceMap.put(product.getPrice(), product.getId());
+           }
+       }
    }
    
     //Find item or return "Item not found."
@@ -35,49 +42,29 @@ public class OrderedSearch {
    }
    
    //Print all prices ascending
-   public void printAllAscending() {
+   public void printAllAscending(int limit) {
+       int count = 0;
        for (Map.Entry<BigDecimal, String> entry : priceMap.entrySet()) {
+           if (count >= limit) {
+               break;
+           }
            System.out.println(entry.getValue() + ": $" + 
                entry.getKey().toPlainString());
+           count++;
        }
    }
    
    //Print all prices descending
-   public void printAllDescending() {
+   public void printAllDescending(int limit) {
        NavigableMap<BigDecimal, String> reverseMap = priceMap.descendingMap();
-       
+       int count = 0;
        for (Map.Entry<BigDecimal, String> entry : reverseMap.entrySet()) {
+           if (count >= limit) {
+               break;
+           }
            System.out.println(entry.getValue() + ": $" + 
                entry.getKey().toPlainString());
+           count++;
        }
-   }
-   
-   public static void main(String[] args) {
-       OrderedSearch inventory = new OrderedSearch();
-       
-       inventory.addItem(new BigDecimal("4.99"), "Card Pack");
-       inventory.addItem(new BigDecimal("49.99"), "Booster Box");
-       inventory.addItem(new BigDecimal("99.99"), "Elite Trainer Bundle");
-       inventory.addItem(new BigDecimal("249.99"), "Ultra Premium Collection");
-       
-       //$50.00 budget
-       var floor = inventory.getFloorItem(new BigDecimal("50.00"));
-       System.out.println("Floor (<= $50.00): " + floor.getValue() + " $" + 
-               floor.getKey());
-       
-       //Lowest item at or above $50.00
-       var ceiling = inventory.getCeilingItem(new BigDecimal ("50.00"));
-       System.out.println("Ceiling (>= $50.00): " + ceiling.getValue() + " $" + 
-               ceiling.getKey());
-       
-       //Items between $45 and $100
-       var range = inventory.getPricesInRange(new BigDecimal("45.00"),
-               new BigDecimal ("100.00"));
-       range.forEach((price,item) -> System.out.println(item + ": $" + price));
-     
-       System.out.println("-----Merchandise-----");
-       inventory.printAllAscending();
-       inventory.printAllDescending();
-       
    }
 }

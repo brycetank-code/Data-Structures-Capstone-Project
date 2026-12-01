@@ -54,13 +54,19 @@ public class App {
                                 System.out.println();
                             }
                             
-                            //Using a minHeap for the worst-rated products
+                            //Using a minHeap for the worst-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
-                            //Start Timer; this is where we can measure efficiency of the algorithm; we can also swap it out for our RatingsArray class to compare the two
+                            
+
+                            long startTime = System.nanoTime();
                             heap.maxHeap();
-                            //End Timer
+                            long endTime = System.nanoTime();
+                            long duration = endTime - startTime;
+                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the best-rated products: " + seconds + " seconds");
                             heap.print();
                         }
+
                         else if (ratingChoice.equalsIgnoreCase("b")){
                             System.out.println("You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
                             int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
@@ -75,11 +81,15 @@ public class App {
                                 System.out.println();
                             }
                             
-                            //Using a maxHeap for the best-rated products
+                            //Using a maxHeap for the best-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
-                            //Start Timer
+
+                            long startTime = System.nanoTime();
                             heap.minHeap();
-                            //End Timer
+                            long endTime = System.nanoTime();
+                            long duration = endTime - startTime;
+                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the best-rated products: " + seconds + " seconds");
                             heap.print();
                         }
                         break;
@@ -171,7 +181,7 @@ public class App {
         for (int i=0; i<dataSize; i++){
             String id = toId(i);
             BigDecimal price = BigDecimal.valueOf(rand.nextInt(30001), 2);
-            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(101), 1);
+            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(1001), 1);
 
             data[i] = new Product(id, price, rating);
         }

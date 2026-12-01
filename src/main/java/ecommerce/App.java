@@ -9,6 +9,8 @@ public class App {
     public static void main( String[] args ){
         try (Scanner scan = new Scanner(System.in)) {
             Product[] inventory = generateData(1000000);
+            OrderedSearch search = new OrderedSearch(inventory);
+            ProductCatalog catalog = new ProductCatalog(inventory);
             final int min = 1;
             final int max = inventory.length;
             String prompt;
@@ -22,7 +24,7 @@ public class App {
                 System.out.println("""
                                                To search products by ratings, enter "r".
                                                To search products by price, enter "p".
-                                               To search products by name, enter "n".""");
+                                               To search products by id, enter "i".""");
                 
                 String searchChoice = scan.nextLine();
                 System.out.println();
@@ -84,49 +86,77 @@ public class App {
                     case "p":
                         //Brenden's code for searching by price
                         System.out.println("""
-                                                                You have chosen to search products by price
+                                                                You have chosen to search for products by price
+                                                                To search by price, enter "p".
                                                                 To search for the lowest-priced products, enter "l".
                                                                 To search for the highest-priced products, enter "h".
                                                                 To search for products in a price range, enter "r" """);
                         String priceChoice = scan.nextLine();
                         System.out.println();
                         
-                        while(!priceChoice.equalsIgnoreCase("l") && !priceChoice.equalsIgnoreCase("h") && !priceChoice.equalsIgnoreCase("r")) {
-                                System.out.println("Invalid choice. Please enter \"l\", \"h\", or \"r\".");
+                        while(!priceChoice.equalsIgnoreCase("p") && !priceChoice.equalsIgnoreCase("l") && !priceChoice.equalsIgnoreCase("h") && !priceChoice.equalsIgnoreCase("r")) {
+                                System.out.println("Invalid choice. Please enter \"p\", \"l\", \"h\", or \"r\".");
                                 priceChoice = scan.nextLine();
                                 System.out.println();
                             }
+                        
+                        if (priceChoice.equalsIgnoreCase("p")) {
+                            prompt = "You have chosen to search for products by price. Please enter the price of the item(s) you are looking for.";
+                            System.out.println(prompt);
+                            BigDecimal price = scan.nextBigDecimal();
+                            scan.nextLine(); //To avoid buffer issue
+                            System.out.println();
+                            
+                            System.out.println(search.findByPrice(price));
+                        }
                         
                         if (priceChoice.equalsIgnoreCase("l")){
                             prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
                             int numProducts = getValidInt(scan, min, max);
                             System.out.println();
-                            
-                            OrderedSearch search = new OrderedSearch(inventory);
+         
                             search.printAllAscending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("h")){
                             prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, min, max); //Crashes if the user inputs a non-integer value
-                         
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
-                            
-                            OrderedSearch search = new OrderedSearch(inventory);
+
                             search.printAllDescending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("r")){   
+                            prompt = "You have chosen to search for products by price range. Please enter the minimum price followed by the maximum price.";
+                            System.out.println(prompt);
+                            BigDecimal minimum = scan.nextBigDecimal();
+                            BigDecimal maximum = scan.nextBigDecimal();
+                            scan.nextLine(); //To avoid buffer issue
+                            System.out.println();
+                            
+                            System.out.println(search.getPricesInRange(minimum,maximum));
                         }
                         break;
 
-                    case "n":
+                    case "i":
                         //Code for searching by name/ID
-
-
+                        prompt = "You have chosen to search for products by ID Please enter the ID of the item you are looking for.";
+                            System.out.println(prompt);
+                            String id = scan.nextLine();
+                            scan.nextLine(); //To avoid buffer issue
+                            System.out.println();
+                            
+                            try {
+                                Product found = catalog.findById(id);
+                                System.out.println("Product found: " + found);
+                            } catch (ProductNotFoundException e) {
+                            System.out.println("No product found with ID: " + e.getMessage());
+                            }
+    
                         break;
+                    
                     default:
                         System.out.println("Invalid choice.");
                         break;

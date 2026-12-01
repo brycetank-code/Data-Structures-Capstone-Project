@@ -9,6 +9,9 @@ public class App {
     public static void main( String[] args ){
         try (Scanner scan = new Scanner(System.in)) {
             Product[] inventory = generateData(1000000);
+            final int min = 1;
+            final int max = inventory.length;
+            String prompt;
             
             System.out.println("Welcome to EZ Shopping, the best place to find any product by any metric that your heart desires! We have a wide variety of products, and we can help you find the best ones based on your preferences.");
             
@@ -17,7 +20,7 @@ public class App {
             while (sentinel.equalsIgnoreCase("y")){
                 System.out.println("We have " + inventory.length + " products in our inventory. How would you like to search for products?");
                 System.out.println("""
-                                               To search products by ratiings, enter "r".
+                                               To search products by ratings, enter "r".
                                                To search products by price, enter "p".
                                                To search products by name, enter "n".""");
                 
@@ -28,7 +31,7 @@ public class App {
                     case "r":
                         System.out.println("""
                                                                You have chosen to search products by ratings.
-                                                               To search for the worse-rated products, enter "w".
+                                                               To search for the worst-rated products, enter "w".
                                                                To search for the best-rated products, enter "b".""");
                         String ratingChoice = scan.nextLine();
                         System.out.println();
@@ -41,18 +44,10 @@ public class App {
                         }
                         
                         if (ratingChoice.equalsIgnoreCase("w")){
-                            System.out.println("You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
-                            int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                            scan.nextLine(); //Consume the newline character
+                            prompt = "You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            System.out.println(prompt);
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
-                            
-                            //Input validation for numProducts
-                            while (numProducts < 1 || numProducts > inventory.length){
-                                System.out.println("Invalid number of products. Please enter a number between 1 and " + inventory.length + ".");
-                                numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                                scan.nextLine(); //Consume the newline character
-                                System.out.println();
-                            }
                             
                             //Using a minHeap for the worst-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
@@ -63,23 +58,15 @@ public class App {
                             long endTime = System.nanoTime();
                             long duration = endTime - startTime;
                             double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
-                            System.out.println("Time taken to find the best-rated products: " + seconds + " seconds");
+                            System.out.println("Time taken to find the worst-rated products: " + seconds + " seconds");
                             heap.print();
                         }
 
                         else if (ratingChoice.equalsIgnoreCase("b")){
-                            System.out.println("You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
-                            int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                            scan.nextLine(); //Consume the newline character
+                            prompt = "You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            System.out.println(prompt);
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
-                            
-                            //Input validation for numProducts
-                            while (numProducts < 1 || numProducts > inventory.length){
-                                System.out.println("Invalid number of products. Please enter a number between 1 and " + inventory.length + ".");
-                                numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                                scan.nextLine(); //Consume the newline character
-                                System.out.println();
-                            }
                             
                             //Using a maxHeap for the best-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
@@ -111,39 +98,27 @@ public class App {
                             }
                         
                         if (priceChoice.equalsIgnoreCase("l")){
-                            System.out.println("You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
-                            int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                            scan.nextLine(); //Consume the newline character
+                            prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            System.out.println(prompt);
+                            int numProducts = getValidInt(scan, min, max);
                             System.out.println();
                             
-                            while (numProducts < 1 || numProducts > inventory.length){
-                                    System.out.println("Invalid number of products. Please enter a number between 1 and " + inventory.length + ".");
-                                    numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                                    scan.nextLine(); //Consume the newline character
-                                    System.out.println();
-                                }
                             OrderedSearch search = new OrderedSearch(inventory);
                             search.printAllAscending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("h")){
-                            System.out.println("You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").");
-                            int numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                            scan.nextLine(); //Consume the newline character
+                            prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            System.out.println(prompt);
+                            int numProducts = getValidInt(scan, min, max); //Crashes if the user inputs a non-integer value
+                         
                             System.out.println();
                             
-                            while (numProducts < 1 || numProducts > inventory.length){
-                                    System.out.println("Invalid number of products. Please enter a number between 1 and " + inventory.length + ".");
-                                    numProducts = scan.nextInt(); //Crashes if the user inputs a non-integer value
-                                    scan.nextLine(); //Consume the newline character
-                                    System.out.println();
-                                }
                             OrderedSearch search = new OrderedSearch(inventory);
                             search.printAllDescending(numProducts);
                         }
                         
-                        if (priceChoice.equalsIgnoreCase("r")){
-                            
+                        if (priceChoice.equalsIgnoreCase("r")){   
                         }
                         break;
 
@@ -197,4 +172,19 @@ public class App {
         char a = (char) ('A' + letters / 26 / 26 % 26);
         return "" + a + b + c + "-" + String.format("%02d", num);
     }
+    
+    private static int getValidInt(Scanner scan, int min, int max) {
+        while (true) {
+            String input = scan.nextLine().trim();
+            try {
+                int value = Integer.parseInt(input);
+                if (value >= min && value <= max) {
+                    return value;
+                }
+                System.out.println("Invalid number. Please enter a value between " + min + " and " + max + ".\n");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a whole number between " + min + " and " + max + ".\n");
+            }
+        }
+    }   
 }

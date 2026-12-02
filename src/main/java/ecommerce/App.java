@@ -6,13 +6,13 @@ import java.util.Random;
 
 public class App {
 
-    public static void main( String[] args ){
+    public static void main( String[] args ) {
         try (Scanner scan = new Scanner(System.in)) {
             Product[] inventory = generateData(1000000);
             OrderedSearch search = new OrderedSearch(inventory);
             ProductCatalog catalog = new ProductCatalog(inventory);
-            final int MIN = 1;
-            final int MAX = inventory.length;
+            final int min = 1;
+            final int max = inventory.length;
             String prompt;
             
             System.out.println("Welcome to EZ Shopping, the best place to find any product by any metric that your heart desires! We have a wide variety of products, and we can help you find the best ones based on your preferences.");
@@ -20,7 +20,7 @@ public class App {
             String sentinel = "y";
             
             while (sentinel.equalsIgnoreCase("y")){
-                System.out.println("We have " + MAX + " products in our inventory. How would you like to search for products?");
+                System.out.println("We have " + inventory.length + " products in our inventory. How would you like to search for products?");
                 System.out.println("""
                                                To search products by ratings, enter "r".
                                                To search products by price, enter "p".
@@ -29,7 +29,7 @@ public class App {
                 String searchChoice = scan.nextLine();
                 System.out.println();
                 
-                switch (searchChoice){
+                switch (searchChoice.toLowerCase().trim()) { //normalize input for switch choice
                     case "r":
                         System.out.println("""
                                                                You have chosen to search products by ratings.
@@ -46,12 +46,12 @@ public class App {
                         }
                         
                         if (ratingChoice.equalsIgnoreCase("w")){
-                            prompt = "You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
+                            prompt = "You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, MIN, MAX); 
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
                             
-                            //Using a minHeap for the worst-rated products; record time-taken to produce the results
+                            //Using a maxHeap for the worst-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
                             
 
@@ -59,26 +59,26 @@ public class App {
                             heap.maxHeap();
                             long endTime = System.nanoTime();
                             long duration = endTime - startTime;
-                            double milliseconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
-                            System.out.println("Time taken to find the worst-rated products: " + milliseconds + " milliseconds");
+                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the worst-rated products: " + seconds + " seconds");
                             heap.print();
                         }
 
                         else if (ratingChoice.equalsIgnoreCase("b")){
-                            prompt = "You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
+                            prompt = "You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, MIN, MAX); 
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
                             
-                            //Using a maxHeap for the best-rated products; record time-taken to produce the results
+                            //Using a minHeap for the best-rated products; record time-taken to produce the results
                             RatingsHeap heap = new RatingsHeap(numProducts, inventory);
 
                             long startTime = System.nanoTime();
                             heap.minHeap();
                             long endTime = System.nanoTime();
                             long duration = endTime - startTime;
-                            double milliseconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
-                            System.out.println("Time taken to find the best-rated products: " + milliseconds + " milliseconds");
+                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the best-rated products: " + seconds + " seconds");
                             heap.print();
                         }
                         break;
@@ -103,38 +103,47 @@ public class App {
                         if (priceChoice.equalsIgnoreCase("p")) {
                             prompt = "You have chosen to search for products by price. Please enter the price of the item(s) you are looking for.";
                             System.out.println(prompt);
-                            BigDecimal price = scan.nextBigDecimal();
-                            scan.nextLine(); //To avoid buffer issue
+                            BigDecimal price = getValidBigDecimal(scan);
                             System.out.println();
                             
                             System.out.println(search.findByPrice(price));
                         }
                         
                         if (priceChoice.equalsIgnoreCase("l")){
-                            prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
+                            prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, MIN, MAX);
+                            int numProducts = getValidInt(scan, min, max);
                             System.out.println();
          
                             search.printAllAscending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("h")){
-                            prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
+                            prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, MIN, MAX);
+                            int numProducts = getValidInt(scan, min, max); 
                             System.out.println();
 
                             search.printAllDescending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("r")){   
-                            prompt = "You have chosen to search for products by price range. Please enter the minimum price followed by the maximum price.";
+                            prompt = "You have chosen to search for products by price range.";
                             System.out.println(prompt);
-                            BigDecimal minimum = scan.nextBigDecimal();
-                            BigDecimal maximum = scan.nextBigDecimal();
-                            scan.nextLine(); //To avoid buffer issue
+                            
+                            System.out.println("Please enter the mininimum price: ");
+                            BigDecimal minimum = getValidBigDecimal(scan);
+                            
+                            System.out.println("Please enter the maximum price: ");
+                            BigDecimal maximum = getValidBigDecimal(scan);
                             System.out.println();
+                            
+                            //Correction if user enters maximum before minimum
+                            if (minimum.compareTo(maximum) > 0) {
+                                BigDecimal temp = minimum;
+                                minimum = maximum;
+                                maximum = temp;
+                            }
                             
                             System.out.println(search.getPricesInRange(minimum,maximum));
                         }
@@ -142,14 +151,15 @@ public class App {
 
                     case "i":
                         //Code for searching by name/ID
-                        prompt = "You have chosen to search for products by ID. Please enter the ID of the item you are looking for (Format: AAA-00 to ZZZ-99).";
+                        prompt = "You have chosen to search for products by ID Please enter the ID of the item you are looking for.";
                             System.out.println(prompt);
                             String id = scan.nextLine();
+                            scan.nextLine(); //To avoid buffer issue
                             System.out.println();
                             
                             try {
                                 Product found = catalog.findById(id);
-                                System.out.println("Product found: " + "Price: $" + found.price + ", Rating: " + found.rating);
+                                System.out.println("Product found: " + found);
                             } catch (ProductNotFoundException e) {
                             System.out.println("No product found with ID: " + e.getMessage());
                             }
@@ -168,6 +178,13 @@ public class App {
                 
                 sentinel = scan.nextLine();
                 System.out.println();
+                
+                //Validation if users try to enter anything other than accepted sentinel-related values.
+                while (!sentinel.equalsIgnoreCase("y") && !sentinel.equalsIgnoreCase("n")) {
+                    System.out.println("Invalid choice. Please enter \"y\" to search again or \"n\" to exit.");
+                    sentinel = scan.nextLine().trim();
+                    System.out.println();
+                }
             }
             
             //Reached when sentinel is not "y"
@@ -185,7 +202,7 @@ public class App {
         for (int i=0; i<dataSize; i++){
             String id = toId(i);
             BigDecimal price = BigDecimal.valueOf(rand.nextInt(30001), 2);
-            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(1001), 2);
+            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(1001), 1);
 
             data[i] = new Product(id, price, rating);
         }
@@ -202,6 +219,7 @@ public class App {
         return "" + a + b + c + "-" + String.format("%02d", num);
     }
     
+    //Validation for Int input
     private static int getValidInt(Scanner scan, int min, int max) {
         while (true) {
             String input = scan.nextLine().trim();
@@ -215,5 +233,21 @@ public class App {
                 System.out.println("Invalid input. Please enter a whole number between " + min + " and " + max + ".\n");
             }
         }
-    }   
+    }  
+    
+    //Validation for BigDecimal input
+    private static BigDecimal getValidBigDecimal(Scanner scan) {
+    while (true) {
+        String input = scan.nextLine().trim().replace("$", "");
+        try {
+            BigDecimal value = new BigDecimal(input);
+            if (value.compareTo(BigDecimal.ZERO) >= 0) {
+                return value;
+            }
+            System.out.println("Invalid price. Please enter a non-negative amount (e.g., 19.99).\n");
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input. Please enter a valid number (e.g., 19.99).\n");
+        }
+    }
+}
 }

@@ -11,8 +11,8 @@ public class App {
             Product[] inventory = generateData(1000000);
             OrderedSearch search = new OrderedSearch(inventory);
             ProductCatalog catalog = new ProductCatalog(inventory);
-            final int min = 1;
-            final int max = inventory.length;
+            final int MIN = 1;
+            final int MAX = inventory.length;
             String prompt;
             
             System.out.println("Welcome to EZ Shopping, the best place to find any product by any metric that your heart desires! We have a wide variety of products, and we can help you find the best ones based on your preferences.");
@@ -20,7 +20,7 @@ public class App {
             String sentinel = "y";
             
             while (sentinel.equalsIgnoreCase("y")){
-                System.out.println("We have " + inventory.length + " products in our inventory. How would you like to search for products?");
+                System.out.println("We have " + MAX + " products in our inventory. How would you like to search for products?");
                 System.out.println("""
                                                To search products by ratings, enter "r".
                                                To search products by price, enter "p".
@@ -46,9 +46,9 @@ public class App {
                         }
                         
                         if (ratingChoice.equalsIgnoreCase("w")){
-                            prompt = "You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            prompt = "You have chosen to search for the worst-rated products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, min, max); 
+                            int numProducts = getValidInt(scan, MIN, MAX); 
                             System.out.println();
                             
                             //Using a minHeap for the worst-rated products; record time-taken to produce the results
@@ -59,15 +59,15 @@ public class App {
                             heap.maxHeap();
                             long endTime = System.nanoTime();
                             long duration = endTime - startTime;
-                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
-                            System.out.println("Time taken to find the worst-rated products: " + seconds + " seconds");
+                            double milliseconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the worst-rated products: " + milliseconds + " milliseconds");
                             heap.print();
                         }
 
                         else if (ratingChoice.equalsIgnoreCase("b")){
-                            prompt = "You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            prompt = "You have chosen to search for the best-rated products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, min, max); 
+                            int numProducts = getValidInt(scan, MIN, MAX); 
                             System.out.println();
                             
                             //Using a maxHeap for the best-rated products; record time-taken to produce the results
@@ -77,8 +77,8 @@ public class App {
                             heap.minHeap();
                             long endTime = System.nanoTime();
                             long duration = endTime - startTime;
-                            double seconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
-                            System.out.println("Time taken to find the best-rated products: " + seconds + " seconds");
+                            double milliseconds = duration / 1_000_000.0; //Convert nanoseconds to milliseconds
+                            System.out.println("Time taken to find the best-rated products: " + milliseconds + " milliseconds");
                             heap.print();
                         }
                         break;
@@ -111,18 +111,18 @@ public class App {
                         }
                         
                         if (priceChoice.equalsIgnoreCase("l")){
-                            prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            prompt = "You have chosen to search for the lowest-priced products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, min, max);
+                            int numProducts = getValidInt(scan, MIN, MAX);
                             System.out.println();
          
                             search.printAllAscending(numProducts);
                         }
                         
                         if (priceChoice.equalsIgnoreCase("h")){
-                            prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + inventory.length + ").";
+                            prompt = "You have chosen to search for the highest-priced products. How many would you like to see? (Please enter a number between 1 and " + MAX + ").";
                             System.out.println(prompt);
-                            int numProducts = getValidInt(scan, min, max); 
+                            int numProducts = getValidInt(scan, MIN, MAX);
                             System.out.println();
 
                             search.printAllDescending(numProducts);
@@ -142,15 +142,14 @@ public class App {
 
                     case "i":
                         //Code for searching by name/ID
-                        prompt = "You have chosen to search for products by ID Please enter the ID of the item you are looking for.";
+                        prompt = "You have chosen to search for products by ID. Please enter the ID of the item you are looking for (Format: AAA-00 to ZZZ-99).";
                             System.out.println(prompt);
                             String id = scan.nextLine();
-                            scan.nextLine(); //To avoid buffer issue
                             System.out.println();
                             
                             try {
                                 Product found = catalog.findById(id);
-                                System.out.println("Product found: " + found);
+                                System.out.println("Product found: " + "Price: $" + found.price + ", Rating: " + found.rating);
                             } catch (ProductNotFoundException e) {
                             System.out.println("No product found with ID: " + e.getMessage());
                             }
@@ -186,7 +185,7 @@ public class App {
         for (int i=0; i<dataSize; i++){
             String id = toId(i);
             BigDecimal price = BigDecimal.valueOf(rand.nextInt(30001), 2);
-            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(1001), 1);
+            BigDecimal rating = BigDecimal.valueOf(rand.nextInt(1001), 2);
 
             data[i] = new Product(id, price, rating);
         }

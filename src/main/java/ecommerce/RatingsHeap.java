@@ -1,7 +1,7 @@
 package ecommerce;
 
 //Created a heap to find the top-rated n products; resembles a minimum heap
-class RatingsHeap{
+public class RatingsHeap{
     Product[] allProducts;
     Product[] topRated;
     int size = 0;

@@ -165,11 +165,7 @@ public class App {
                     
                     default:
                         System.out.println("Invalid choice.");
-                    break;
-                    
-                    default:
-                        System.out.println("Invalid choice.");
-                        break;
+                    break;                    
                 }
                 
                 System.out.println("""

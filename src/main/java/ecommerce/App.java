@@ -151,19 +151,21 @@ public class App {
 
                     case "i":
                         //Code for searching by name/ID
-                        prompt = "You have chosen to search for products by ID. Please enter the ID of the item you are looking for.";
+                        prompt = "You have chosen to search for products by ID Please enter the ID of the item you are looking for.";
                             System.out.println(prompt);
-                            String id = scan.nextLine().trim();
+                            String id = scan.nextLine();
                             System.out.println();
-                            
-                            try {
-                                Product found = catalog.findById(id);
-                                System.out.println("Product found: " + found);
-                            } catch (ProductNotFoundException e) {
-                            System.out.println("No product found with ID: " + e.getMessage());
+                            String result = catalog.findById(id);
+                            if (result != null) {
+                                System.out.println(result);
+                            } else {
+                                System.out.println("Product not found or invalid ID format: " + id.trim());
                             }
-    
                         break;
+                    
+                    default:
+                        System.out.println("Invalid choice.");
+                    break;
                     
                     default:
                         System.out.println("Invalid choice.");
@@ -236,17 +238,17 @@ public class App {
     
     //Validation for BigDecimal input
     private static BigDecimal getValidBigDecimal(Scanner scan) {
-    while (true) {
-        String input = scan.nextLine().trim().replace("$", "");
-        try {
-            BigDecimal value = new BigDecimal(input);
-            if (value.compareTo(BigDecimal.ZERO) >= 0) {
-                return value;
+        while (true) {
+            String input = scan.nextLine().trim().replace("$", "");
+            try {
+                BigDecimal value = new BigDecimal(input);
+                if (value.compareTo(BigDecimal.ZERO) >= 0) {
+                    return value;
+                }
+                System.out.println("Invalid price. Please enter a non-negative amount (e.g., 19.99).\n");
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a valid number (e.g., 19.99).\n");
             }
-            System.out.println("Invalid price. Please enter a non-negative amount (e.g., 19.99).\n");
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid input. Please enter a valid number (e.g., 19.99).\n");
         }
     }
-}
 }

@@ -96,14 +96,14 @@ public class ProductCatalogBST{
         }
     }
 
-    /*
+       /*
     Searching follows the same path as inserting. We start at the root and go left if the ID
     is smaller and right if it is larger, cutting out one side of the tree with every comparison.
-    If we reach an empty spot, then the product is not in the tree
+    If we reach an empty spot, then the product is not in the tree, so we return null
     */
     Product findById(String id){
         if (id == null){
-            throw new ProductNotFoundException("null");
+            return null;
         }
 
         String cleaned = id.trim().toUpperCase();
@@ -125,7 +125,7 @@ public class ProductCatalogBST{
             }
         }
 
-        throw new ProductNotFoundException(cleaned);
+        return null;
     }
 
     //Returns the height of the tree, which shows how close to balanced the tree is (around log n is ideal)
